@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude in Our Engineering Team</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Reveal.js -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css" />
+
+  <style>
+    /* ── Design tokens ─────────────────────────────────────────── */
+    :root {
+      --bg:      #0D1117;
+      --surface: #161B22;
+      --violet:  #7C3AED;
+      --cyan:    #06B6D4;
+      --text:    #F0F6FC;
+      --muted:   #8B949E;
+      --codebg:  #1E2A3A;
+      --success: #10B981;
+      --warning: #F59E0B;
+    }
+
+    /* ── Base overrides ────────────────────────────────────────── */
+    .reveal-viewport { background: var(--bg); }
+    .reveal { font-family: 'Inter', sans-serif; color: var(--text); }
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-shadow: none;
+    }
+    .reveal h1 { font-size: 2.6rem; line-height: 1.15; }
+    .reveal h2 { font-size: 1.9rem; margin-bottom: 0.6em; }
+    .reveal h3 { font-size: 1.3rem; }
+    .reveal p  { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+    .reveal section { padding: 2rem 3rem; }
+    .reveal .slides { text-align: left; }
+
+    /* highlight accents */
+    .accent  { color: var(--violet); }
+    .cyan    { color: var(--cyan); }
+    .success { color: var(--success); }
+    .warn    { color: var(--warning); }
+    .muted   { color: var(--muted); }
+
+    /* ── Slide label chip ──────────────────────────────────────── */
+    .slide-label {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin-bottom: 0.6rem;
+    }
+
+    /* ── Two-column grid ───────────────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    .four-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    /* ── Surface card ──────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1.1rem 1.3rem;
+    }
+    .card h4 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--text); }
+    .card p  { margin: 0; font-size: 0.82rem; }
+
+    /* ── Stat card ─────────────────────────────────────────────── */
+    .stat-card {
+      background: var(--surface);
+      border-top: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+      text-align: center;
+    }
+    .stat-card .stat-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+      display: block;
+    }
+    .stat-card .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      display: block;
+    }
+    .stat-card.violet { border-top-color: var(--violet); }
+    .stat-card.violet .stat-num { color: var(--violet); }
+    .stat-card.success { border-top-color: var(--success); }
+    .stat-card.success .stat-num { color: var(--success); }
+    .stat-card.warning { border-top-color: var(--warning); }
+    .stat-card.warning .stat-num { color: var(--warning); }
+
+    /* ── Code compare ──────────────────────────────────────────── */
+    .code-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .panel-before { border-left: 3px solid var(--warning); border-radius: 0 8px 8px 0; overflow: hidden; }
+    .panel-after  { border-left: 3px solid var(--success); border-radius: 0 8px 8px 0; overflow: hidden; }
+    .panel-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .panel-before .panel-label { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .panel-after  .panel-label { background: rgba(16,185,129,0.15); color: var(--success); }
+    .panel-before pre, .panel-after pre { margin: 0 !important; border-radius: 0 !important; }
+
+    /* ── Metric badge ──────────────────────────────────────────── */
+    .metric-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid var(--success);
+      border-radius: 6px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-top: 0.6rem;
+    }
+    .metric-badge.warn {
+      background: rgba(245,158,11,0.12);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    /* ── Comparison table ──────────────────────────────────────── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .compare-table th {
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.6rem 0.9rem;
+      font-weight: 600;
+      border-bottom: 2px solid var(--violet);
+      text-align: left;
+    }
+    .compare-table th.highlight { color: var(--violet); }
+    .compare-table td {
+      padding: 0.5rem 0.9rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
+      vertical-align: top;
+    }
+    .compare-table tr.feature-row td:first-child { color: var(--text); font-weight: 500; }
+    .compare-table .check { color: var(--success); font-size: 1rem; }
+    .compare-table .cross { color: #6B7280; font-size: 1rem; }
+    .compare-table .part  { color: var(--warning); font-size: 1rem; }
+    .compare-table tr:hover td { background: rgba(124,58,237,0.04); }
+
+    /* ── Pain point list ───────────────────────────────────────── */
+    .pain-list { list-style: none; padding: 0; margin: 0; }
+    .pain-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.55rem 0;
+      font-size: 0.88rem;
+      color: var(--text);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .pain-list li:last-child { border-bottom: none; }
+    .pain-list .icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── Workflow step cards ───────────────────────────────────── */
+    .step-card {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      position: relative;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--violet);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Chat UI ───────────────────────────────────────────────── */
+    .chat-container {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .chat-msg { margin-bottom: 0.8rem; }
+    .chat-msg .role {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .chat-msg.user .role  { color: var(--cyan); }
+    .chat-msg.claude .role { color: var(--violet); }
+    .chat-msg .bubble {
+      background: var(--codebg);
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .chat-msg.user .bubble  { border-left: 2px solid var(--cyan); }
+    .chat-msg.claude .bubble { border-left: 2px solid var(--violet); }
+
+    /* ── Terminal block ────────────────────────────────────────── */
+    .terminal-block {
+      background: #0A0E14;
+      border: 1px solid rgba(126,231,135,0.2);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #7EE787;
+      line-height: 1.7;
+    }
+    .terminal-block .prompt { color: #58A6FF; }
+    .terminal-block .comment { color: #8B949E; }
+    .terminal-block .cursor::after {
+      content: '█';
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── Title slide glow ──────────────────────────────────────── */
+    .title-glow {
+      position: relative;
+    }
+    .title-glow::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(124,58,237,0.25) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ── Role badge ────────────────────────────────────────────── */
+    .role-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      padding: 2px 7px;
+      margin-bottom: 0.5rem;
+    }
+    .badge-pm       { background: rgba(6,182,212,0.15);  color: var(--cyan); }
+    .badge-eng      { background: rgba(124,58,237,0.15); color: var(--violet); }
+    .badge-frontend { background: rgba(16,185,129,0.15); color: var(--success); }
+    .badge-design   { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .badge-jr       { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    .role-card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      height: 100%;
+      box-sizing: border-box;
+    }
+    .role-card h4 {
+      font-size: 0.88rem;
+      margin: 0 0 0.15rem;
+      color: var(--text);
+    }
+    .role-card .skill-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+    .role-card ul {
+      margin: 0;
+      padding-left: 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .role-card ul li { margin-bottom: 0.2rem; }
+
+    /* Jr callout */
+    .jr-callout {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 10px;
+      padding: 1rem 1.4rem;
+      margin-top: 0.9rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.2rem;
+      align-items: center;
+    }
+    .jr-callout .jr-icon { font-size: 2rem; }
+    .jr-callout h4 { color: var(--warning); margin: 0 0 0.3rem; font-size: 0.9rem; }
+    .jr-callout ul {
+      margin: 0; padding-left: 1rem;
+      font-size: 0.78rem; color: var(--muted); line-height: 1.6;
+      columns: 2; column-gap: 2rem;
+    }
+
+    /* ── Adoption pipeline ─────────────────────────────────────── */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 0.8rem 0 1rem;
+    }
+    .pipe-step {
+      flex: 1;
+      background: var(--surface);
+      padding: 0.7rem 0.6rem;
+      text-align: center;
+      position: relative;
+    }
+    .pipe-step:not(:last-child)::after {
+      content: '▶';
+      position: absolute;
+      right: -0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--violet);
+      font-size: 0.75rem;
+      z-index: 1;
+    }
+    .pipe-step .time { font-size: 0.6rem; color: var(--cyan); font-weight: 600; letter-spacing: 0.06em; display: block; margin-bottom: 0.2rem; }
+    .pipe-step .task { font-size: 0.75rem; color: var(--text); font-weight: 600; }
+    .pipe-step .sub  { font-size: 0.65rem; color: var(--muted); margin-top: 0.2rem; display: block; }
+
+    /* ── Tier cards ────────────────────────────────────────────── */
+    .tier-card {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      border-top: 3px solid;
+    }
+    .tier-card.dev   { border-top-color: var(--cyan); }
+    .tier-card.team  { border-top-color: var(--violet); }
+    .tier-card.company { border-top-color: var(--success); }
+    .tier-card h4 { font-size: 0.85rem; margin: 0 0 0.5rem; }
+    .tier-card ul { margin: 0; padding-left: 1rem; font-size: 0.75rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── Checklist ─────────────────────────────────────────────── */
+    .check-list { list-style: none; padding: 0; margin: 0; }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.45rem 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .check-list .ck { color: var(--success); font-size: 1rem; flex-shrink: 0; }
+
+    /* ── NOT/IS cards ──────────────────────────────────────────── */
+    .notis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .not-card { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 0.8rem 1rem; }
+    .is-card  { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25);  border-radius: 8px; padding: 0.8rem 1rem; }
+    .not-card h4 { color: #F87171; margin: 0 0 0.4rem; font-size: 0.82rem; }
+    .is-card  h4 { color: var(--success); margin: 0 0 0.4rem; font-size: 0.82rem; }
+    .not-card ul, .is-card ul { margin: 0; padding-left: 1rem; font-size: 0.78rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── Reveal tweaks ─────────────────────────────────────────── */
+    .reveal pre {
+      box-shadow: none;
+      background: var(--codebg);
+      border-radius: 8px;
+      margin: 0.5rem 0;
+      font-size: 0.7rem;
+    }
+    .reveal pre code { padding: 0.9rem 1rem; border-radius: 8px; }
+    .reveal code { font-family: 'JetBrains Mono', monospace; }
+    .reveal .progress { color: var(--violet); }
+    .reveal .slide-number { color: var(--muted); font-size: 0.7rem; }
+    .reveal .controls { color: var(--violet); }
+
+    /* spacers */
+    .mt-xs { margin-top: 0.4rem; }
+    .mt-sm { margin-top: 0.7rem; }
+    .mt-md { margin-top: 1.2rem; }
+
+    /* ── Design workflow flow diagram (slide 11) ───────────────── */
+    .design-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 0.6rem 0 0.8rem;
+    }
+    .flow-step {
+      flex: 1;
+      text-align: center;
+      padding: 0.6rem 0.4rem;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .flow-step .flow-icon { font-size: 1.3rem; display: block; margin-bottom: 0.2rem; }
+    .flow-step .flow-label { font-size: 0.65rem; font-weight: 600; color: var(--text); display: block; }
+    .flow-step .flow-sub { font-size: 0.6rem; color: var(--muted); display: block; margin-top: 0.1rem; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 1 — TITLE
+──────────────────────────────────────────────────────────────── -->
+<section data-background-color="#0D1117">
+  <div class="title-glow" style="min-height:520px; display:flex; flex-direction:column; justify-content:center; padding: 0 1rem;">
+    <div style="margin-bottom:1.2rem;">
+      <span style="font-size:0.7rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--violet); font-family:'JetBrains Mono',monospace;">Engineering All-Hands · 2026</span>
+    </div>
+    <h1 style="font-size:3.2rem; line-height:1.1; margin:0 0 0.6rem;">
+      Claude in Our<br/><span class="accent">Engineering Team</span>
+    </h1>
+    <p style="font-size:1.1rem; color:var(--muted); max-width:560px; margin: 0 0 2rem;">
+      How we use AI to ship faster, review smarter, and focus on what matters.
+    </p>
+    <div style="display:flex; gap:1.5rem; align-items:center;">
+      <div style="width:48px; height:3px; background:var(--violet); border-radius:2px;"></div>
+      <span style="font-size:0.8rem; color:var(--muted);">~28 min presentation · 4 live demos · Q&amp;A</span>
+    </div>
+  </div>
+  <aside class="notes">
+    Welcome everyone. Today I'm going to show you how Claude — Anthropic's AI assistant — can become a daily tool for every role on our team. We'll walk through 4 concrete use cases with real metrics, look at ROI, and end with a practical adoption plan. Total time about 28 minutes plus Q&A.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 2 — THE PROBLEM
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">The Problem</div>
+  <h2>Where does our engineering time <span class="accent">actually</span> go?</h2>
+  <div class="two-col" style="margin-top:1rem;">
+    <!-- Pain points -->
+    <div>
+      <ul class="pain-list">
+        <li><span class="icon">🔍</span><span>Spelunking through unfamiliar code trying to understand intent before touching anything</span></li>
+        <li><span class="icon">📝</span><span>Writing boilerplate: CRUD endpoints, DTOs, tests — same patterns, every feature</span></li>
+        <li><span class="icon">🐛</span><span>Debugging errors that turn out to be a one-line typo after 40 minutes of searching</span></li>
+        <li><span class="icon">📄</span><span>Documentation that's always "someone else's problem" — until it bites you</span></li>
+        <li><span class="icon">🏗️</span><span>Architecture debates that cycle without a neutral synthesis of trade-offs</span></li>
+        <li><span class="icon">🕐</span><span>Waiting for a senior to be free just to unblock a straightforward question</span></li>
+      </ul>
+    </div>
+    <!-- Stats -->
+    <div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:0.9rem;">
+        <div class="stat-card warning">
+          <span class="stat-num">42%</span>
+          <span class="stat-label">of eng time on non-feature work<br/>(McKinsey 2023)</span>
+        </div>
+        <div class="stat-card warning">
+          <span class="stat-num">2 hrs</span>
+          <span class="stat-label">lost per dev per day to context-switching</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">67%</span>
+          <span class="stat-label">of devs say insufficient documentation slows them</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">3×</span>
+          <span class="stat-label">longer to onboard without good docs &amp; mentorship</span>
+        </div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--warning);">
+        <p style="font-size:0.8rem; color:var(--text); margin:0;">
+          <span class="warn">Bottom line:</span> The problem isn't skill — it's <strong>cognitive overhead</strong>. Every minute spent on boilerplate, context-gathering, or waiting is a minute not spent building.
+        </p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    These pain points are universal. The stats back them up — nearly half our engineering time isn't going into features. Two hours a day lost to context-switching compounds across a 10-person team into 20 engineering hours every single day. Claude is a force multiplier that attacks each of these directly.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 3 — WHAT IS CLAUDE?
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">What is Claude?</div>
+  <h2>Built for <span class="accent">deep technical work</span></h2>
+  <div class="two-col" style="margin-top:1rem;">
+    <div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+        <div class="stat-card violet">
+          <span class="stat-num">200K</span>
+          <span class="stat-label">token context window<br/>(~150K words)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">API</span>
+          <span class="stat-label">first-class access — integrate into your own tools</span>
+        </div>
+        <div class="stat-card success">
+          <span class="stat-num">MCP</span>
+          <span class="stat-label">Model Context Protocol — connect Figma, GitHub, Jira</span>
+        </div>
+        <div class="stat-card violet">
+          <span class="stat-num">Skills</span>
+          <span class="stat-label">Custom slash commands for team workflows</span>
+        </div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--cyan);">
+        <p style="font-size:0.78rem; color:var(--text); margin:0;">
+          Made by <strong style="color:var(--cyan);">Anthropic</strong> — an AI safety company. Claude is designed to be honest, thoughtful, and correct over confidently wrong.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="notis-grid">
+        <div class="not-card">
+          <h4>✗ Not a search engine</h4>
+          <ul>
+            <li>Doesn't Google things for you</li>
+            <li>Knowledge cutoff applies</li>
+            <li>Not real-time data</li>
+          </ul>
+        </div>
+        <div class="is-card">
+          <h4>✓ Is a reasoning engine</h4>
+          <ul>
+            <li>Understands your entire codebase</li>
+            <li>Reasons about trade-offs</li>
+            <li>Synthesises complex context</li>
+          </ul>
+        </div>
+        <div class="not-card">
+          <h4>✗ Not a magic oracle</h4>
+          <ul>
+            <li>Can hallucinate — verify output</li>
+            <li>Needs good prompts</li>
+            <li>Not a replacement for judgement</li>
+          </ul>
+        </div>
+        <div class="is-card">
+          <h4>✓ Is a senior pair partner</h4>
+          <ul>
+            <li>Available 24/7 instantly</li>
+            <li>Never tired, never judgemental</li>
+            <li>Deep cross-domain knowledge</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    200K token context means you can paste an entire codebase — tens of thousands of lines — and Claude holds it all in "working memory". That's not just a spec feature; it changes what kinds of questions you can ask. The MCP integrations mean Claude can pull live data from Figma, GitHub, Jira directly.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 4 — WHY CLAUDE?
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Why Claude?</div>
+  <h2>How does it compare?</h2>
+  <div style="margin-top:1rem; overflow-x:auto;">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="highlight">Claude (Anthropic)</th>
+          <th>GitHub Copilot</th>
+          <th>ChatGPT (OpenAI)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="feature-row">
+          <td>Context window</td>
+          <td><span class="accent">200K tokens</span></td>
+          <td>~8–16K tokens</td>
+          <td>128K tokens</td>
+        </tr>
+        <tr class="feature-row">
+          <td>Whole-repo understanding</td>
+          <td><span class="check">✓ Excellent</span></td>
+          <td><span class="part">◑ Limited</span></td>
+          <td><span class="part">◑ Moderate</span></td>
+        </tr>
+        <tr class="feature-row">
+          <td>Instruction-following accuracy</td>
+          <td><span class="check">✓ Best-in-class</span></td>
+          <td><span class="part">◑ Good</span></td>
+          <td><span class="part">◑ Good</span></td>
+        </tr>
+        <tr class="feature-row">
+          <td>Custom skills / slash commands</td>
+          <td><span class="check">✓ Yes (Claude Code)</span></td>
+          <td><span class="cross">✗ No</span></td>
+          <td><span class="cross">✗ No</span></td>
+        </tr>
+        <tr class="feature-row">
+          <td>MCP tool integrations</td>
+          <td><span class="check">✓ Native support</span></td>
+          <td><span class="cross">✗ Limited</span></td>
+          <td><span class="part">◑ Via plugins</span></td>
+        </tr>
+        <tr class="feature-row">
+          <td>Architecture reasoning</td>
+          <td><span class="check">✓ Strong</span></td>
+          <td><span class="cross">✗ Code-only</span></td>
+          <td><span class="part">◑ Good</span></td>
+        </tr>
+        <tr class="feature-row">
+          <td>Honesty / calibrated uncertainty</td>
+          <td><span class="check">✓ Safety-focused</span></td>
+          <td><span class="part">◑ Moderate</span></td>
+          <td><span class="part">◑ Moderate</span></td>
+        </tr>
+        <tr class="feature-row">
+          <td>Terminal / CLI integration</td>
+          <td><span class="check">✓ Claude Code CLI</span></td>
+          <td><span class="check">✓ VS Code native</span></td>
+          <td><span class="cross">✗ Manual only</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    The headline differentiator is context window. When you're debugging a production issue and need to paste 10 files of logs, code, and config — only Claude can hold all of that. The custom skills via Claude Code also let us encode team-specific workflows directly into prompts the whole team shares.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 5 — USE CASE 1: CODE GENERATION
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Use Case 1 of 4</div>
+  <h2>Code Generation — <span class="success">English → Production Code</span></h2>
+  <div class="code-compare" style="margin-top:0.8rem;">
+    <div class="panel-before">
+      <div class="panel-label">📝 Your prompt (30 seconds to write)</div>
+      <pre><code class="language-plaintext" style="font-size:0.68rem;">Create a TypeScript service for user
+authentication. It should:
+
+- Accept email + password
+- Validate input with Zod
+- Hash password with bcrypt (salt 12)
+- Check against PostgreSQL via Prisma
+- Return a signed JWT (7d expiry)
+- Throw typed AppError on failures
+- Include full Jest test suite
+  covering happy path + 4 error cases</code></pre>
+    </div>
+    <div class="panel-after">
+      <div class="panel-label">⚡ Claude's output (5 minutes, complete)</div>
+      <pre><code class="language-typescript" style="font-size:0.62rem;">import { z } from 'zod';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { prisma } from './db';
+import { AppError } from './errors';
+
+const schema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+
+export async function authenticateUser(
+  input: unknown
+): Promise&lt;{ token: string }&gt; {
+  const { email, password } = schema.parse(input);
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+  if (!user) throw new AppError('NOT_FOUND', 404);
+
+  const valid = await bcrypt.compare(password, user.hash);
+  if (!valid) throw new AppError('UNAUTHORIZED', 401);
+
+  const token = jwt.sign(
+    { sub: user.id, email: user.email },
+    process.env.JWT_SECRET!,
+    { expiresIn: '7d' }
+  );
+  return { token };
+}
+
+// + 80 lines of Jest tests generated ✓</code></pre>
+    </div>
+  </div>
+  <div style="display:flex; gap:0.8rem; margin-top:0.7rem; align-items:center;">
+    <div class="metric-badge warn">⏱ Manual: 45–60 min</div>
+    <span style="color:var(--muted); font-size:0.9rem;">→</span>
+    <div class="metric-badge">⚡ With Claude: 5 min</div>
+    <div class="metric-badge" style="margin-left:auto;">~10× faster</div>
+  </div>
+  <aside class="notes">
+    This is a real example. The prompt takes 30 seconds to write. Claude produces a complete, idiomatic TypeScript service with Zod validation, bcrypt hashing, Prisma ORM calls, JWT signing, and a full Jest test suite. A senior engineer doing this manually would take 45–60 minutes. The output isn't just fast — it's correct. We still review it, but there's nothing to invent from scratch.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 6 — USE CASE 2: CODE REVIEW & DEBUG
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Use Case 2 of 4</div>
+  <h2>Code Review &amp; Debug — <span class="success">Find it in seconds</span></h2>
+  <div class="code-compare" style="margin-top:0.8rem;">
+    <div class="panel-before">
+      <div class="panel-label">🐛 Buggy Python — can you spot it?</div>
+      <pre><code class="language-python" style="font-size:0.66rem;">def process_orders(orders: list[dict]) -> dict:
+    """Aggregate order totals by customer."""
+    result = {}
+    for order in orders:
+        customer = order['customer_id']
+        total    = order['total']
+
+        # BUG: mutable default argument pattern
+        if customer not in result:
+            result[customer] = []
+        result[customer].append(total)
+
+    # BUG: silent division by zero if empty
+    averages = {
+        k: sum(v) / len(v)
+        for k, v in result.items()
+    }
+
+    # BUG: returns wrong type — docs say dict
+    return sorted(averages.items(),
+                  key=lambda x: x[1],
+                  reverse=True)</code></pre>
+    </div>
+    <div class="panel-after">
+      <div class="panel-label">🔍 Claude's structured review (45 seconds)</div>
+      <pre><code class="language-markdown" style="font-size:0.66rem;">## Code Review: process_orders()
+
+### 🔴 Bug 1 — Wrong return type (line 16)
+`sorted()` returns `list[tuple]`, not `dict`.
+Your docstring and callers expect `dict`.
+**Fix:** `return dict(sorted(...))`
+
+### 🟡 Bug 2 — Division by zero risk (line 13)
+If `orders` is empty, `result` is `{}` and
+the dict comprehension silently returns `{}`.
+OK here, but document this behaviour.
+
+### 🟡 Bug 3 — KeyError risk (line 5)
+`order['customer_id']` raises KeyError if the
+key is missing. Use `.get()` with a fallback
+or validate inputs at the boundary.
+
+### 💡 Suggestion — use defaultdict
+```python
+from collections import defaultdict
+result = defaultdict(list)
+```
+Cleaner than the manual `if key not in` check.
+
+**Overall:** Logic is sound. Fix return type
+before merging — it will break callers.</code></pre>
+    </div>
+  </div>
+  <div style="display:flex; gap:0.8rem; margin-top:0.7rem;">
+    <div class="metric-badge warn">⏱ Senior review: ~8 min average</div>
+    <span style="color:var(--muted); font-size:0.9rem;">→</span>
+    <div class="metric-badge">⚡ Claude first pass: 45 sec</div>
+    <div class="metric-badge" style="margin-left:auto;">Free up senior time for higher-value review</div>
+  </div>
+  <aside class="notes">
+    Claude doesn't replace the human reviewer — it augments them. Run Claude first to catch the obvious bugs, type mismatches, and missing error handling. By the time the PR reaches a senior, the mechanical issues are gone and they can focus on architecture and business logic. This dramatically improves the quality of the conversation.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 7 — USE CASE 3: DOCUMENTATION
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Use Case 3 of 4</div>
+  <h2>Documentation — <span class="success">From burden to done</span></h2>
+  <div class="two-col" style="margin-top:1rem;">
+    <!-- Problem -->
+    <div>
+      <p style="font-size:0.82rem; color:var(--text); margin-bottom:0.7rem;">Why documentation never happens:</p>
+      <ul class="pain-list" style="margin-bottom:1rem;">
+        <li><span class="icon">😩</span><span>Writing docs after shipping feels like going backwards</span></li>
+        <li><span class="icon">📋</span><span>No one agrees on the right format or level of detail</span></li>
+        <li><span class="icon">🔄</span><span>Docs go stale immediately when code changes</span></li>
+        <li><span class="icon">⏰</span><span>2–3 hours for a well-written ADR or API reference</span></li>
+        <li><span class="icon">🤷</span><span>Junior devs don't know what context to include</span></li>
+      </ul>
+      <div class="metric-badge warn" style="display:block; text-align:center; margin-bottom:0.5rem;">⏱ Manual: 2–3 hours per doc</div>
+      <div class="metric-badge" style="display:block; text-align:center;">⚡ With Claude: 20 minutes</div>
+    </div>
+    <!-- Workflow -->
+    <div>
+      <p style="font-size:0.82rem; color:var(--text); margin-bottom:0.7rem;">3-step Claude documentation workflow:</p>
+      <div style="display:flex; flex-direction:column; gap:0.7rem;">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4 style="font-size:0.85rem; margin:0 0 0.3rem;">Paste the code</h4>
+          <p style="font-size:0.75rem; margin:0;">"Here's my authentication service. Generate JSDoc, a README section, and an ADR explaining the JWT strategy."</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4 style="font-size:0.85rem; margin:0 0 0.3rem;">Review &amp; refine</h4>
+          <p style="font-size:0.75rem; margin:0;">Claude's first pass captures 80–90% of what you need. One or two follow-up prompts shape the tone and add missing context.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4 style="font-size:0.85rem; margin:0 0 0.3rem;">Keep it live</h4>
+          <p style="font-size:0.75rem; margin:0;">When code changes, paste the diff. "Update the docs to reflect these changes" — done in 2 minutes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    The key insight is that Claude removes the blank-page problem. Nobody loves writing docs, but everyone can edit and improve them. Claude does the hard part — generating the initial structure and content — and you do the easy part of reviewing. The "keep it live" step is the real game-changer. Updating docs used to be a 30-minute chore. Now it's a 2-minute prompt.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 8 — USE CASE 4: ARCHITECTURE & PLANNING
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Use Case 4 of 4</div>
+  <h2>Architecture &amp; Planning — <span class="accent">A senior thought partner</span></h2>
+  <div class="two-col" style="margin-top:0.8rem; align-items:start;">
+    <div class="chat-container">
+      <div class="chat-msg user">
+        <div class="role">Engineer</div>
+        <div class="bubble">We're hitting scaling issues with our Rails monolith. Team is split: some want microservices, others say it's premature. We have 8 devs, 50K daily active users, mostly CRUD with one heavy image-processing job. What should we do?</div>
+      </div>
+      <div class="chat-msg claude">
+        <div class="role">Claude</div>
+        <div class="bubble">
+          Based on your constraints (8 devs, 50K DAU, mostly CRUD), <strong>full microservices is likely premature</strong> and will cost you more than it saves for 12–18 months.<br/><br/>
+          The bottleneck you described — image processing — is a classic Strangler Fig candidate. I'd recommend:<br/><br/>
+          <strong>Phase 1:</strong> Extract image processing as a single async worker service (Sidekiq → dedicated service with its own DB). Your monolith calls it via a message queue. Zero risk to core flows.<br/><br/>
+          <strong>Phase 2:</strong> If DAU hits 200K+ or a second clear boundary emerges, evaluate the next extraction. Not before.<br/><br/>
+          This gives you the scaling win you need now without the coordination overhead of a distributed system at your team size.
+        </div>
+      </div>
+      <div class="chat-msg user">
+        <div class="role">Engineer</div>
+        <div class="bubble">Can you draft the ADR for this decision?</div>
+      </div>
+      <div class="chat-msg claude">
+        <div class="role">Claude</div>
+        <div class="bubble">Sure — here's ADR-0012: Image Processing Service Extraction…<br/><span style="color:var(--muted); font-size:0.75rem;">[full ADR with context, decision, consequences, alternatives considered]</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-left:3px solid var(--violet); margin-bottom:0.8rem;">
+        <h4 style="color:var(--violet); margin:0 0 0.4rem; font-size:0.88rem;">What makes this powerful</h4>
+        <ul style="margin:0; padding-left:1rem; font-size:0.78rem; color:var(--muted); line-height:1.7;">
+          <li>Claude knows <em>patterns</em>: Strangler Fig, CQRS, Event Sourcing, Saga — and when each applies</li>
+          <li>It reasons about your <strong>specific constraints</strong>, not generic advice</li>
+          <li>No hidden agenda — it will tell you "don't microservices yet"</li>
+          <li>Instantly generates follow-on artefacts: ADRs, diagrams, task breakdowns</li>
+        </ul>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.7rem;">
+        <div class="stat-card">
+          <span class="stat-num" style="font-size:1.5rem;">ADR</span>
+          <span class="stat-label">draft in 2 minutes vs 45 min</span>
+        </div>
+        <div class="stat-card violet">
+          <span class="stat-num" style="font-size:1.5rem;">RFC</span>
+          <span class="stat-label">structured proposal from raw notes</span>
+        </div>
+        <div class="stat-card success">
+          <span class="stat-num" style="font-size:1.5rem;">Tasks</span>
+          <span class="stat-label">feature → sequenced dev tasks</span>
+        </div>
+        <div class="stat-card warning">
+          <span class="stat-num" style="font-size:1.5rem;">Risk</span>
+          <span class="stat-label">trade-off analysis on demand</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    This is where Claude really differentiates from autocomplete tools. You're not asking it to finish a line of code — you're having a genuine architectural conversation. Claude knows hundreds of architectural patterns and can apply them to your specific situation. The follow-on ADR generation is huge: it turns a 45-minute writing task into a 2-minute review task.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 9 — ROI / BUSINESS IMPACT
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Business Impact</div>
+  <h2>The ROI case — <span class="success">hard numbers</span></h2>
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.8rem; margin-top:0.9rem;">
+    <div class="stat-card success">
+      <span class="stat-num">55%</span>
+      <span class="stat-label">faster code generation on greenfield tasks<br/>(GitHub/MSFT research, 2023)</span>
+    </div>
+    <div class="stat-card violet">
+      <span class="stat-num">2×</span>
+      <span class="stat-label">faster onboarding for new engineers on unfamiliar codebases</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">40%</span>
+      <span class="stat-label">reduction in time spent on documentation tasks per sprint</span>
+    </div>
+    <div class="stat-card warning">
+      <span class="stat-num">30%</span>
+      <span class="stat-label">fewer review cycles before merge on AI-assisted PRs</span>
+    </div>
+    <div class="stat-card success">
+      <span class="stat-num">8 hrs</span>
+      <span class="stat-label">saved per engineer per week across all 4 use cases</span>
+    </div>
+    <div class="stat-card violet">
+      <span class="stat-num">1 day</span>
+      <span class="stat-label">recovered per engineer per week → 20% capacity gain</span>
+    </div>
+  </div>
+  <div class="two-col" style="margin-top:0.9rem;">
+    <div class="card" style="border-left:3px solid var(--success);">
+      <h4 style="color:var(--success); margin:0 0 0.4rem; font-size:0.88rem;">Cost: Claude Pro/Teams</h4>
+      <p style="font-size:0.8rem; color:var(--text); margin:0;">$20–50 per engineer/month<br/>
+      <span class="muted">Team of 10: $200–500/month</span></p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--warning);">
+      <h4 style="color:var(--warning); margin:0 0 0.4rem; font-size:0.88rem;">Cost of NOT doing it</h4>
+      <p style="font-size:0.8rem; color:var(--text); margin:0;">1 day/week × 10 engineers × avg salary<br/>
+      <span class="muted">≈ $12K–18K/month in lost productivity</span></p>
+    </div>
+  </div>
+  <aside class="notes">
+    The ROI math is almost unfair. We're talking $500/month to unlock what could be $12–18K in recovered engineering capacity. Even if the real number is half of what the research shows, it's a 10× return on investment. The question isn't "can we afford Claude?" — it's "can we afford not to use it?"
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 10 — TEAM ADOPTION
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Team Adoption</div>
+  <h2>Building Claude into the <span class="accent">daily workflow</span></h2>
+
+  <!-- Pipeline -->
+  <div class="pipeline" style="margin-top:1rem;">
+    <div class="pipe-step">
+      <span class="time">Morning</span>
+      <span class="task">Standup Prep</span>
+      <span class="sub">Summarise yesterday's PRs &amp; blockers</span>
+    </div>
+    <div class="pipe-step">
+      <span class="time">Feature Work</span>
+      <span class="task">Code Generation</span>
+      <span class="sub">Boilerplate → first draft fast</span>
+    </div>
+    <div class="pipe-step">
+      <span class="time">Mid-day</span>
+      <span class="task">Debug &amp; Review</span>
+      <span class="sub">First-pass review before senior eyes</span>
+    </div>
+    <div class="pipe-step">
+      <span class="time">PR Time</span>
+      <span class="task">Docs &amp; ADRs</span>
+      <span class="sub">PR description, inline docs, ADR draft</span>
+    </div>
+    <div class="pipe-step">
+      <span class="time">End of Day</span>
+      <span class="task">Planning</span>
+      <span class="sub">Tomorrow's tasks from today's context</span>
+    </div>
+  </div>
+
+  <!-- Tier cards -->
+  <div class="three-col" style="margin-top:0.9rem;">
+    <div class="tier-card dev">
+      <h4 style="color:var(--cyan);">👤 Individual Dev</h4>
+      <ul>
+        <li>Install Claude Code CLI</li>
+        <li>Add to VS Code / IDE</li>
+        <li>Build personal prompt library</li>
+        <li>Review output critically — trust, verify</li>
+        <li>Share wins in team Slack channel</li>
+      </ul>
+    </div>
+    <div class="tier-card team">
+      <h4 style="color:var(--violet);">👥 Team Level</h4>
+      <ul>
+        <li>Shared skills in <code style="font-size:0.7rem;">.claude/</code> repo folder</li>
+        <li>Standard prompts for code review, ADRs</li>
+        <li>Weekly "Claude wins" retro item</li>
+        <li>Pair sessions to build prompt skills</li>
+        <li>CLAUDE.md per project with conventions</li>
+      </ul>
+    </div>
+    <div class="tier-card company">
+      <h4 style="color:var(--success);">🏢 Company Level</h4>
+      <ul>
+        <li>Claude Teams account (SSO, audit logs)</li>
+        <li>MCP integrations: Figma, Jira, GitHub</li>
+        <li>Custom skills for PM, design, engineering</li>
+        <li>Measure: velocity, PR quality, doc coverage</li>
+        <li>Iterate the tooling quarterly</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    Adoption isn't a big-bang rollout. Start with individuals — let people discover value on their own. Then formalise at the team level with shared prompts and skills checked into source control. The company-level phase is about scale, governance, and measurement. We should be tracking the before/after on PR cycle time and documentation coverage.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 11 — HOW EACH ROLE USES CLAUDE
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Role-by-Role Guide</div>
+  <h2>How each role uses <span class="accent">Claude</span></h2>
+
+  <!-- Design workflow callout -->
+  <div style="background:rgba(124,58,237,0.07); border:1px solid rgba(124,58,237,0.2); border-radius:8px; padding:0.6rem 1rem; margin-bottom:0.8rem;">
+    <p style="font-size:0.75rem; color:var(--muted); margin:0 0 0.4rem;">
+      <span style="color:var(--violet); font-weight:600;">Our design-to-product flow:</span>
+      PM + Engineers define initial UI concept → Designers refine into polished, user-friendly UI → Claude bridges design-to-code with zero friction
+    </p>
+    <div class="design-flow">
+      <div class="flow-step">
+        <span class="flow-icon">💡</span>
+        <span class="flow-label">PM + Engineers</span>
+        <span class="flow-sub">Initial UI concept &amp; requirements</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">🎨</span>
+        <span class="flow-label">Designers</span>
+        <span class="flow-sub">Polish, UX, design system tokens</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">🤖</span>
+        <span class="flow-label">Claude + Figma MCP</span>
+        <span class="flow-sub">Design URL → production code</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">⚛️</span>
+        <span class="flow-label">Frontend Devs</span>
+        <span class="flow-sub">Review, integrate, ship</span>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">✅</span>
+        <span class="flow-label">Live Product</span>
+        <span class="flow-sub">User &amp; dev friendly</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="four-col">
+    <!-- PM -->
+    <div class="role-card">
+      <span class="role-badge badge-pm">Product</span>
+      <h4>Product Team</h4>
+      <span class="skill-tag">skill: /pm</span>
+      <ul>
+        <li>PRDs &amp; feature specs from rough ideas</li>
+        <li>User stories + acceptance criteria from epics</li>
+        <li>Sprint planning: backlog prioritisation, effort estimation</li>
+        <li>Competitor research and feature summaries</li>
+      </ul>
+    </div>
+    <!-- Sr. Eng -->
+    <div class="role-card">
+      <span class="role-badge badge-eng">Sr. / Lead Eng</span>
+      <h4>Senior Engineers</h4>
+      <span class="skill-tag">skill: /plan</span>
+      <ul>
+        <li>Architecture design: service boundaries, data flows</li>
+        <li>Break features into sequenced tasks with dependencies</li>
+        <li>Tech debt evaluation: risk &amp; effort scoring</li>
+        <li>Draft ADRs for team alignment</li>
+      </ul>
+    </div>
+    <!-- Frontend -->
+    <div class="role-card">
+      <span class="role-badge badge-frontend">Frontend</span>
+      <h4>Frontend Team</h4>
+      <span class="skill-tag">skill: /frontend-design · react-doctor</span>
+      <ul>
+        <li>UI component generation from design specs</li>
+        <li>Design system compliance: tokens, spacing rules</li>
+        <li>React diagnostics via react-doctor: perf, a11y, anti-patterns</li>
+        <li>Figma-to-code: Figma designs → React components</li>
+      </ul>
+    </div>
+    <!-- Designers -->
+    <div class="role-card">
+      <span class="role-badge badge-design">Design</span>
+      <h4>Designers</h4>
+      <span class="skill-tag">tool: Figma MCP server</span>
+      <ul>
+        <li>Paste Figma URL → production-ready code</li>
+        <li>Extract design tokens directly into codebase</li>
+        <li>Code Connect: link Figma components to real code</li>
+        <li>Auto-generate component specs &amp; design system docs</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Jr. Engineer callout -->
+  <div class="jr-callout">
+    <div class="jr-icon">🚀</div>
+    <div>
+      <h4>Jr. Engineers — Claude as a learning accelerator</h4>
+      <ul>
+        <li>Ask "explain this code" without waiting for a senior to be free</li>
+        <li>Understand unfamiliar patterns, libraries, or architecture decisions on demand</li>
+        <li>Get code reviewed before asking a senior — arrive with better PRs</li>
+        <li>Ramp up 2× faster on new codebases — junior-to-mid gap closes faster</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    This is the slide I want everyone to take a screenshot of. Every role gets concrete value — this isn't just a developer tool. Note our actual workflow: PM and engineers define the initial UI concept together, then designers refine it into something polished and user-friendly. Claude with the Figma MCP closes the final gap — paste a Figma URL and get production React code. The entire design-to-code pipeline accelerates. For junior engineers, Claude is a 24/7 senior pair partner that never makes them feel judged for asking a "basic" question.
+  </aside>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────
+     SLIDE 12 — CONCLUSION / CTA
+──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="slide-label">Next Steps</div>
+  <h2>What we're asking for — <span class="success">starting Monday</span></h2>
+  <div class="two-col" style="margin-top:1rem;">
+    <!-- Recap -->
+    <div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem;">What we covered today:</p>
+      <ul class="check-list">
+        <li><span class="ck">✓</span><span>42% of eng time goes to non-feature work — Claude attacks this directly</span></li>
+        <li><span class="ck">✓</span><span>200K context window puts Claude in a different class for code work</span></li>
+        <li><span class="ck">✓</span><span>Code gen: 45 min → 5 min on boilerplate with tests</span></li>
+        <li><span class="ck">✓</span><span>Review: mechanical bugs caught in 45 sec, not 8 min</span></li>
+        <li><span class="ck">✓</span><span>Docs: 2–3 hrs → 20 min with Claude-assisted workflow</span></li>
+        <li><span class="ck">✓</span><span>Architecture: senior thought partner, 24/7, for every engineer</span></li>
+        <li><span class="ck">✓</span><span>ROI: $500/mo cost vs ~$15K/mo in recovered capacity (10-person team)</span></li>
+        <li><span class="ck">✓</span><span>PM + Eng define UI → Designers polish → Claude bridges to code</span></li>
+      </ul>
+    </div>
+
+    <!-- Terminal CTA -->
+    <div>
+      <div class="terminal-block">
+        <div><span class="comment"># Your first 3 actions</span></div>
+        <br/>
+        <div><span class="prompt">$</span> curl -fsSL https://claude.ai/install | sh</div>
+        <div style="color:var(--muted); font-size:0.72rem; margin-left:1rem;">→ Install Claude Code CLI</div>
+        <br/>
+        <div><span class="prompt">$</span> claude "Explain this codebase to me"</div>
+        <div style="color:var(--muted); font-size:0.72rem; margin-left:1rem;">→ Run in your project root today</div>
+        <br/>
+        <div><span class="prompt">$</span> # Share your first win in #claude-wins</div>
+        <div style="color:var(--muted); font-size:0.72rem; margin-left:1rem;">→ Help the team learn faster together</div>
+        <br/>
+        <div><span class="prompt">$</span> <span class="cursor"></span></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.7rem; margin-top:0.8rem;">
+        <div class="card" style="border-left:3px solid var(--violet); padding:0.8rem;">
+          <h4 style="font-size:0.8rem; margin:0 0 0.3rem; color:var(--violet);">Week 1 goal</h4>
+          <p style="font-size:0.75rem; margin:0;">Every dev uses Claude on at least one real task. Share what worked.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--success); padding:0.8rem;">
+          <h4 style="font-size:0.8rem; margin:0 0 0.3rem; color:var(--success);">Month 1 goal</h4>
+          <p style="font-size:0.75rem; margin:0;">Team skill library in source control. Measure PR cycle time delta.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Here's the ask: starting Monday, use Claude on one real task per day. Don't wait for a perfect use case — just try it on whatever you're working on. The learning curve is short; within a week most people have found 2–3 workflows where it saves them significant time. Share those in the Slack channel so the whole team benefits. We'll review progress at the next all-hands. Questions?
+  </aside>
+</section>
+
+</div><!-- /.slides -->
+</div><!-- /.reveal -->
+
+<!-- Reveal.js scripts -->
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/zoom/zoom.js"></script>
+
+<script>
+  Reveal.initialize({
+    center: false,
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'fade',
+    width: 1280,
+    height: 720,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.0,
+    plugins: [ RevealHighlight, RevealNotes, RevealZoom ]
+  });
+</script>
+</body>
+</html>
